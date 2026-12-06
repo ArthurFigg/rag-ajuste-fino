@@ -100,3 +100,18 @@ def test_separar_treino_validacao_nao_repete_pergunta():
 def test_separar_treino_validacao_e_repetivel_com_a_mesma_semente():
     pares = [{"id": "p", "pergunta": f"q{i}", "pedaco": "t"} for i in range(50)]
     assert separar_treino_validacao(pares, 0.2) == separar_treino_validacao(pares, 0.2)
+
+
+def test_ler_saida_com_colchete_solto_antes_acha_a_lista_certa():
+    saida = 'veja [nota] e {x}: [{"id": "p0001", "perguntas": ["Quem é o rei?"]}] fim [ok]'
+    assert ler_saida_do_gemini(saida) == {"p0001": ["Quem é o rei?"]}
+
+
+def test_ler_saida_com_lista_de_textos_soltos_da_erro():
+    with pytest.raises(ValueError):
+        ler_saida_do_gemini('["a", "b", "c"]')
+
+
+def test_ler_saida_com_item_sem_perguntas_da_erro():
+    with pytest.raises(ValueError):
+        ler_saida_do_gemini('[{"id": "p0001"}]')

@@ -5,12 +5,12 @@ validar e filtrar -> montar pares (pergunta, pedaço) -> separar treino e valida
 Nenhuma pergunta da prova real entra aqui: ela fica guardada para medir no fim.
 """
 
-import json
 import random
 import re
 import unicodedata
 from pathlib import Path
 
+from ajuste.saida_ia import extrair_lista_de_objetos
 from rag.cortador import cortar_nota
 from rag.indice import ler_notas
 
@@ -53,11 +53,8 @@ def dividir_em_lotes(itens: list[dict], quantidade: int) -> list[list[dict]]:
 
 def ler_saida_do_gemini(saida: str) -> dict[str, list[str]]:
     """Pega a lista JSON da saída (ignora texto solto antes e depois) -> id: perguntas."""
-    inicio, fim = saida.find("["), saida.rfind("]")
-    if inicio < 0 or fim < inicio:
-        raise ValueError("a saída não tem uma lista JSON")
-    # strict=False: o Gemini às vezes deixa uma quebra de linha solta dentro da frase
-    itens = json.loads(saida[inicio : fim + 1], strict=False)
+    # estrito=False: o Gemini às vezes deixa uma quebra de linha solta dentro da frase
+    itens = extrair_lista_de_objetos(saida, campos=("id", "perguntas"), estrito=False)
     return {
         str(i["id"]): [str(p) for p in i["perguntas"]]
         for i in itens
